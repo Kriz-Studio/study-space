@@ -1,1 +1,91 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Space guest</title><style>html,body{width:100%;height:100%;margin:0;background:#0c1017}body{display:flex;flex-direction:column}#app{position:relative;flex:1;min-height:0}#storage-status{padding:6px 12px;color:#b7c6dd;background:#172337;font:12px/1.35 system-ui}#storage-status.warning{color:#ffd4b1;background:#432d25}</style><div id="app"></div><div id="storage-status" role="status"></div><script type="module" src="main.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <title>Study Space</title>
+  <style>
+    html,body{width:100%;height:100%;margin:0;background:#0c1017;color-scheme:dark}
+    body{display:flex;flex-direction:column}
+    #app{position:relative;flex:1;min-height:0}
+    #storage-status{padding:6px 12px;color:#b7c6dd;background:#172337;font:12px/1.35 system-ui}
+    #storage-status.warning{color:#ffd4b1;background:#432d25}
+    #startup{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;background:#0c1017;color:#eff4fd;font:16px/1.5 system-ui,sans-serif}
+    #startup[hidden],#startup-retry[hidden]{display:none}
+    .startup-card{box-sizing:border-box;width:min(100%,26rem);padding:24px;text-align:center}
+    .startup-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 18px;border:1px solid #344964;border-radius:17px;background:#172337;color:#a9c7ff}
+    .startup-card h1{margin:0;font-size:clamp(1.7rem,5vw,2.1rem);letter-spacing:-.035em;line-height:1.15}
+    #startup-status,.startup-card noscript{display:block;margin:10px 0 0;color:#bac8dd;min-height:1.5em}
+    .startup-indicator{position:relative;overflow:hidden;width:98px;height:3px;margin:20px auto 0;border-radius:9px;background:#293952}
+    .startup-indicator::after{content:"";position:absolute;inset:0 auto 0 0;width:38%;border-radius:inherit;background:#a9c7ff;animation:startup-slide 1.45s ease-in-out infinite alternate}
+    @keyframes startup-slide{to{transform:translateX(163%)}}
+    @media(prefers-reduced-motion:reduce){.startup-indicator::after{animation:none;left:31%}}
+    #startup[data-state="failed"] .startup-indicator,#startup[data-state="slow"] .startup-indicator{display:none}
+    #startup-retry{margin:18px auto 0;padding:8px 14px;border:1px solid #5875a5;border-radius:8px;background:#172337;color:#eff4fd;font:inherit;cursor:pointer}
+    #startup-retry:focus-visible{outline:2px solid #a9c7ff;outline-offset:3px}
+  </style>
+  <noscript><style>#startup-status,.startup-indicator{display:none}</style></noscript>
+</head>
+<body>
+  <div id="app" aria-busy="true"></div>
+  <div id="storage-status" role="status"></div>
+  <section id="startup" aria-labelledby="startup-title">
+    <div class="startup-card">
+      <div class="startup-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><path d="M16 9.5V16l4.5 3"/></svg>
+      </div>
+      <h1 id="startup-title">Study Space</h1>
+      <p id="startup-status" role="status">Getting your workspace ready&hellip;</p>
+      <div class="startup-indicator" aria-hidden="true"></div>
+      <button id="startup-retry" type="button" hidden>Reload app</button>
+      <noscript>Turn on JavaScript, then reload to open Study Space.</noscript>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const app = document.getElementById('app');
+      const screen = document.getElementById('startup');
+      const status = document.getElementById('startup-status');
+      const retry = document.getElementById('startup-retry');
+      let booted = false;
+      let finishing = false;
+      const slow = setTimeout(() => {
+        status.textContent = 'Still loading. The first visit can take a little longer.';
+      }, 12000);
+      const stuck = setTimeout(() => {
+        screen.dataset.state = 'slow';
+        status.textContent = 'Loading is taking longer than expected. You can wait or reload.';
+        retry.hidden = false;
+      }, 45000);
+      retry.addEventListener('click', () => location.reload());
+      const ready = () => {
+        if (!booted || finishing || !app.querySelector('canvas')) return;
+        finishing = true;
+        observer.disconnect();
+        clearTimeout(slow);
+        clearTimeout(stuck);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          app.removeAttribute('aria-busy');
+          screen.hidden = true;
+        }));
+      };
+      const observer = new MutationObserver(ready);
+      observer.observe(app, { childList: true, subtree: true });
+      import('./main.js').then(() => {
+        booted = true;
+        ready();
+      }).catch(error => {
+        observer.disconnect();
+        clearTimeout(slow);
+        clearTimeout(stuck);
+        screen.dataset.state = 'failed';
+        status.textContent = 'Study Space couldn’t start. Try reloading the app.';
+        retry.hidden = false;
+        app.removeAttribute('aria-busy');
+        console.error('Study Space startup failed', error);
+      });
+    })();
+  </script>
+</body>
+</html>
