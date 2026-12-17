@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · Study Space</title>
+<meta name="description" content="Get help with Study Space or report a bug.">
+<style>
+:root{color-scheme:dark;font-family:"Segoe UI",system-ui,sans-serif;background:#0d131e;color:#eff4fd;--muted:#bac8dd;--line:#344866;--panel:#151f2f;--accent:#a9c7ff}*{box-sizing:border-box}body{margin:0}a{color:var(--accent)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #b3f6d5;outline-offset:3px}header,main,footer{width:min(65rem,calc(100% - 2rem));margin:auto}header,footer{padding:1.35rem 0}header{border-bottom:1px solid var(--line);font-weight:700}header a{text-decoration:none;color:inherit}main{padding:clamp(2rem,6vw,4rem) 0}.eyebrow{color:var(--accent);font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}h1{font-size:clamp(2.4rem,6vw,4.35rem);letter-spacing:-.045em;line-height:1.02;margin:.5rem 0 1rem}h2{font-size:1.35rem;margin:0 0 .45rem}p,li{line-height:1.55}.intro{max-width:43rem;color:var(--muted);margin:0 0 2rem}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.6rem)}.panel p{color:var(--muted);margin:.35rem 0 .9rem}.field{display:grid;gap:.4rem;margin:1rem 0}.field label{font-weight:650;font-size:.92rem}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.row .field{margin:0}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;min-width:0;padding:.65rem .75rem;border:1px solid #587197;border-radius:.55rem;background:#0f1827;color:inherit}textarea{resize:vertical;min-height:6.25rem}.note{border-left:2px solid var(--accent);padding-left:.75rem;font-size:.9rem}.button{display:inline-block;background:var(--accent);color:#10264b;padding:.72rem .95rem;border:1px solid transparent;border-radius:.65rem;text-decoration:none;font-weight:700;cursor:pointer}.button:disabled{opacity:.7;cursor:wait}#report-status:not(:empty){margin-top:.7rem}details{border-bottom:1px solid var(--line);padding:.8rem 0}details:last-child{border-bottom:0}summary{cursor:pointer;font-weight:650}footer{border-top:1px solid var(--line);color:var(--muted)}footer a{margin-right:1rem}[hidden]{display:none!important}@media(max-width:48rem){.layout{grid-template-columns:1fr}}@media(max-width:29rem){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="./">Study Space</a></header>
+<main>
+<div class="eyebrow">Help &amp; feedback</div>
+<h1>Study Space support</h1>
+<p class="intro">Get help with the Windows or browser app. If something isn't working, tell us what happened so we can reproduce it.</p>
+<div class="layout">
+<section class="panel" aria-labelledby="report-heading">
+<h2 id="report-heading">Report an issue</h2>
+<p>No account needed. Your report goes privately to Kriz Studio.</p>
+<form id="issue-form" action="https://formspree.io/f/xnpvzkod" method="post">
+<div class="field"><label for="issue-title">Short summary</label><input id="issue-title" name="subject" maxlength="100" placeholder="Example: Timer resets when I switch tabs" required></div>
+<div class="row">
+<div class="field"><label for="platform">Which version?</label><select id="platform" name="platform" required><option value="" selected disabled>Choose one</option><option>Windows (Microsoft Store)</option><option>Windows (website download)</option><option>Browser</option></select></div>
+<div class="field"><label for="version">App version or browser (optional)</label><input id="version" name="version" maxlength="80" placeholder="Example: 1.0.2 or Edge"></div>
+</div>
+<div class="field"><label for="steps">What happened?</label><textarea id="steps" name="message" maxlength="1500" placeholder="What did you click or do? What happened next?" required></textarea></div>
+<div class="field"><label for="expected">What did you expect? (optional)</label><textarea id="expected" name="expected" maxlength="700"></textarea></div>
+<div class="field"><label for="reply-email">Email for a reply (optional)</label><input type="email" id="reply-email" name="email" autocomplete="email" maxlength="254"></div>
+<div hidden aria-hidden="true"><label>Leave blank <input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+<p class="note">Formspree processes the details you submit and delivers them to Kriz Studio. Leave out passwords, personal study records, and backup files. See our <a href="privacy.html#support-reports">privacy policy</a>.</p>
+<button type="submit" class="button">Send report</button>
+<p id="report-status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="panel" aria-labelledby="quick-help">
+<h2 id="quick-help">Quick help</h2>
+<details><summary>How do I back up or move my study data?</summary><p>Go to <strong>Preferences → Study data → Export</strong>. In the destination app, choose <strong>Import</strong>. Import replaces the destination workspace, so export that workspace first if you want to keep it.</p></details>
+<details><summary>Why is my browser workspace empty?</summary><p>Use the same browser profile and site address you used before. Your study data stays in that browser; clearing site data removes it, and it doesn't sync with Windows.</p></details>
+<details><summary>How do I update the Windows app?</summary><p>If you got it from the Store, check <strong>Library</strong> in Microsoft Store for updates. If you got it from the website, close Study Space and run the latest installer from the <a href="./#windows">download page</a>. Export a backup first if you want a separate copy of your data.</p></details>
+</section>
+</div>
+</main>
+<footer><a href="./">Back to Study Space</a><a href="privacy.html">Privacy</a></footer>
+<script>
+const form = document.getElementById('issue-form');
+const submit = form.querySelector('button[type="submit"]');
+const status = document.getElementById('report-status');
+const requiredText = ['issue-title', 'steps'].map(id => document.getElementById(id));
+for (const input of requiredText) {
+  input.addEventListener('input', () => input.setCustomValidity(''));
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  for (const input of requiredText) {
+    if (!input.value.trim()) {
+      input.setCustomValidity('Please fill out this field.');
+      input.reportValidity();
+      return;
+    }
+  }
+  const data = new FormData(form);
+  for (const key of ['subject', 'version', 'message', 'expected', 'email']) {
+    const value = (data.get(key) || '').trim();
+    if (value) data.set(key, value);
+    else data.delete(key);
+  }
+  submit.disabled = true;
+  status.textContent = 'Sending report…';
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: data,
+      headers: {Accept: 'application/json'}
+    });
+    if (response.status === 429) {
+      status.textContent = 'Reports are temporarily limited. Your draft is still here; please try again later.';
+      return;
+    }
+    const result = await response.json();
+    if (!response.ok || result.ok === false || result.errors?.length) throw new Error('Rejected');
+    form.reset();
+    status.textContent = 'Report sent. Thanks for helping improve Study Space.';
+  } catch {
+    status.textContent = "We couldn't confirm your report was sent. Your draft is still here. Please try again.";
+  } finally {
+    submit.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
